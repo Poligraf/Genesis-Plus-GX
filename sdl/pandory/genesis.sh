@@ -21,9 +21,11 @@ for GOV in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
     echo performance > "$GOV" 2>/dev/null
 done
 
-# Where the game browser starts: <card>/roms_pandory/genesis if it exists, else <card>/pandory/genesis/roms
+# Where the game browser starts: <card>/roms_md; if that folder is missing, <card>/roms_pandory/genesis, else <card>/pandory/genesis/roms
 CARD="${GAME_DIR%/pandory/genesis}"
-if [ -d "${CARD}/roms_pandory/genesis" ]; then GPGX_ROM_DIR="${CARD}/roms_pandory/genesis"; else GPGX_ROM_DIR="${GAME_DIR}/roms"; fi
+if [ -d "${CARD}/roms_md" ]; then GPGX_ROM_DIR="${CARD}/roms_md"
+elif [ -d "${CARD}/roms_pandory/genesis" ]; then GPGX_ROM_DIR="${CARD}/roms_pandory/genesis"
+else GPGX_ROM_DIR="${GAME_DIR}/roms"; fi
 export GPGX_ROM_DIR
 
 # Sound (CLAUDE.md 8.1, playbook 6.3): the stock sound setup first, then the stock card. SDL's "default" can be busy.

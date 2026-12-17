@@ -5,8 +5,9 @@ Upstream: https://github.com/ekeeke/Genesis-Plus-GX  (this port is based on comm
 
 WHAT YOU MUST ADD
   Your games, in ONE of these folders (the first one that exists is used):
-     <card>/roms_pandory/genesis/        (can have sub-folders)
-     <card>/pandory/genesis/roms/
+     <card>/roms_md/                     (the default; can have sub-folders)
+     <card>/roms_pandory/genesis/        (older choice, used only if roms_md does not exist)
+     <card>/pandory/genesis/roms/        (used only if neither of the above exists)
   Formats: .md .bin .gen .smd .mdx .sms .gg .sg .sc .zip (one game per zip) and, for Sega CD, .cue .chd .iso
   Sega CD also needs its BIOS files in <card>/pandory/genesis/ with exactly these names:
      bios_CD_U.bin (USA)   bios_CD_E.bin (Europe)   bios_CD_J.bin (Japan)
