@@ -26,6 +26,12 @@ CARD="${GAME_DIR%/pandory/genesis}"
 if [ -d "${CARD}/roms_pandory/genesis" ]; then GPGX_ROM_DIR="${CARD}/roms_pandory/genesis"; else GPGX_ROM_DIR="${GAME_DIR}/roms"; fi
 export GPGX_ROM_DIR
 
+# Sound (CLAUDE.md 8.1, playbook 6.3): the stock sound setup first, then the stock card. SDL's "default" can be busy.
+[ -x /usr/bin/av_config_hp.sh ] && /usr/bin/av_config_hp.sh --set-playback internal >/dev/null 2>&1
+amixer cset name='Playback Path' 'HP' >/dev/null 2>&1
+AUDIODEV=internal; export AUDIODEV
+HOLD=""; for P in $(fuser /dev/snd/pcmC*p 2>/dev/null); do case "$P" in *[!0-9]*) continue;; esac; HOLD="$HOLD $P($(cat /proc/$P/comm 2>/dev/null))"; done   # BusyBox fuser: no -v
+
 if [ -e "${GAME_DIR}/noskip" ]; then GPGX_FRAMESKIP=0; export GPGX_FRAMESKIP; fi
 if [ -e "${GAME_DIR}/nothread" ]; then GPGX_RENDER_THREAD=0; export GPGX_RENDER_THREAD; fi
 
@@ -36,6 +42,7 @@ if [ -e "${GAME_DIR}/debug" ]; then
     echo "stack limit: $(ulimit -s), $(grep -E 'MemAvailable|MemFree' /proc/meminfo 2>/dev/null | head -1)" >> "$LOG"
     echo "volume: mixer at $(amixer cget name='Master Playback Volume' 2>/dev/null | sed -n 's/.*: values=//p')" >> "$LOG"
     echo "rom folder: ${GPGX_ROM_DIR}" >> "$LOG"
+    echo "audio: /tmp/alsa_device.cfg = $(cat /tmp/alsa_device.cfg 2>/dev/null), AUDIODEV=$AUDIODEV, card held by:${HOLD:- nobody}" >> "$LOG"
 else
     LOG=/dev/null
 fi
