@@ -18,7 +18,8 @@ START
 
 CONTROLS (cabinet)
   Directions ............ D-pad
-  Buttons 1-6 ........... A B C X Y Z   (player 2: the same, with K L M N O P)
+  Buttons 1-6 ........... cabinet keys A B C D E F = the pad's A B C X Y Z
+                          (player 2: K L M N O P, the same order)
   Start 1 / Start 2 ..... Start of that player
   Select (I / 9) ........ Mode
   Master System / Game Gear: Button 1 or 2 = pad button 1, Button 3 = pad button 2
