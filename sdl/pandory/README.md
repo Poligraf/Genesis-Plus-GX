@@ -21,6 +21,12 @@ PDX=~/pandorydx-toolchain SDL207=~/SDL-2.0.7 sdl/pandory/build.sh      # -> sdl/
 Host build for testing (x86, any SDL2): `make -f Makefile.pandory ARCH="" CC=gcc NAME=gpgx_host OBJDIR=/tmp/obj` in `sdl/`.
 Start-key test: `gcc -std=c99 -Isdl/pandory sdl/pandory/tests/start_test.c && ./a.out` prints `start keys ok`.
 
+## Profile-guided build (optional, needs your own Mega Drive ROMs and qemu-user-static)
+`PDX=... SDL207=... sdl/pandory/pgo.sh --roms <folder with md_<game>.zip files>` builds an instrumented binary, runs it under qemu with
+the device's SDL on each ROM for 30 s (`--games`, `--prefix`, `--seconds` change that), and rebuilds with `-fprofile-use`. The ROMs are
+read in place and never copied; the profile stays in `sdl/build_pgo/`. The plain `build.sh` output is the non-PGO build. The speed
+effect on the device is unmeasured: A/B it with the two zips and the `profile:` lines (`debug` file).
+
 ## Button test (host build, needs gcc, make, python3, SDL2 dev files)
 `sh sdl/pandory/tests/buttons_test.sh` builds the front end for the PC with `-DPANDORY_TEST` (never in the device build), pushes the
 cabinet scancodes as real SDL key events (`GPGX_TEST_KEYS`), and checks the pad bits the core gets for every button of both

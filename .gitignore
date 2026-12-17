@@ -22,3 +22,4 @@ sdl/genesis_plus_gx
 sdl/gpgx_test
 sdl/build_pandory/
 sdl/build_host_test/
+sdl/build_pgo/
