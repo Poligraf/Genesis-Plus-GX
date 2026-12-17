@@ -1,0 +1,10 @@
+Upstream:  https://github.com/ekeeke/Genesis-Plus-GX
+Branch:    master
+Commit:    2499cd3e3d1d8b7d0130d8b2825adb4cc608b2c0
+Date:      Wed Nov 11 13:56:04 2026 +0100
+Subject:   [Gamecube/Wii] fixed file loading regression with some specific zip files triggering zlib edge case
+
+The Pandory DX port (sdl/pandory/, sdl/Makefile.pandory) is a patch on top of exactly this commit.
+To fork it:  git clone https://github.com/ekeeke/Genesis-Plus-GX && cd Genesis-Plus-GX
+             git checkout 2499cd3e3d1d8b7d0130d8b2825adb4cc608b2c0 && git checkout -b pandory-dx
+             git am genesis-plus-gx-pandory.patch
