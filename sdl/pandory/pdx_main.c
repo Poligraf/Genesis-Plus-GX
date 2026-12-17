@@ -26,6 +26,33 @@
 #include <sys/stat.h>
 #include <stdarg.h>
 
+/* Host-native button test only (-DPANDORY_TEST, never in the device build; CLAUDE.md 8.7). The keys come from a script
+ * (GPGX_TEST_KEYS="tick:scancode:d|u;...", GPGX_TEST_END=ticks). Real SDL key events are pushed; the keyboard state the
+ * game reads is shadowed, because SDL does not change SDL_GetKeyboardState for events pushed by the program. */
+#ifdef PANDORY_TEST
+#include <stdio.h>
+static Uint8 test_ks[SDL_NUM_SCANCODES];
+static struct { int tick, sc, down; } test_steps[1024];
+static int test_n, test_i, test_tick, test_end = 2000;
+#define PDX_KEYSTATE() test_ks
+static void test_parse(const char *s)
+{
+  char buf[4096], *tok, *save = NULL;
+  snprintf(buf, sizeof(buf), "%s", s);
+  for (tok = strtok_r(buf, ";", &save); tok && test_n < 1024; tok = strtok_r(NULL, ";", &save))
+  {
+    int t, sc; char d;
+    if (sscanf(tok, "%d:%d:%c", &t, &sc, &d) == 3 && sc > 0 && sc < SDL_NUM_SCANCODES)
+    {
+      test_steps[test_n].tick = t; test_steps[test_n].sc = sc; test_steps[test_n].down = (d == 'd');
+      test_n++;
+    }
+  }
+}
+#else
+#define PDX_KEYSTATE() SDL_GetKeyboardState(NULL)
+#endif
+
 #define SCREEN_W 640
 #define SCREEN_H 480
 #define MENU_W   320
@@ -368,7 +395,7 @@ static int any_cabinet_key_down(const Uint8 *ks)
 /* called by the core once a frame (osd_input_update) */
 int sdl_input_update(void)
 {
-  const Uint8 *ks = SDL_GetKeyboardState(NULL);
+  const Uint8 *ks = PDX_KEYSTATE();
   int p;
 
   if (mask_until_released)
@@ -935,6 +962,13 @@ int main(int argc, char **argv)
   opt_frameskip = env_int("GPGX_FRAMESKIP", 1);
   opt_thread    = env_int("GPGX_RENDER_THREAD", 1);
   opt_windowed  = env_int("GPGX_WINDOWED", 0);
+#ifdef PANDORY_TEST
+  {
+    const char *ts = getenv("GPGX_TEST_KEYS"), *te = getenv("GPGX_TEST_END");
+    if (ts) test_parse(ts);
+    if (te) test_end = atoi(te);
+  }
+#endif
   settings_load();
   volume        = env_int("GPGX_VOLUME", volume); /* the environment wins over settings.cfg */
   if (volume < 0) volume = 0;
@@ -976,6 +1010,26 @@ int main(int argc, char **argv)
   while (running)
   {
     SDL_Event ev;
+#ifdef PANDORY_TEST
+    /* this tick's scripted keys as real key events, then one state line for the checker */
+    while (test_i < test_n && test_steps[test_i].tick <= test_tick)
+    {
+      SDL_Event te;
+      int sc = test_steps[test_i].sc, dn = test_steps[test_i].down;
+      test_i++;
+      test_ks[sc] = (Uint8)dn;
+      memset(&te, 0, sizeof(te));
+      te.type = dn ? SDL_KEYDOWN : SDL_KEYUP;
+      te.key.state = dn ? SDL_PRESSED : SDL_RELEASED;
+      te.key.keysym.scancode = (SDL_Scancode)sc;
+      SDL_PushEvent(&te);
+    }
+    printf("T %d menu %d sel %d p1 %04x p2 %04x\n", test_tick, menu_mode != MENU_OFF, menu_sel,
+           pad_dev[0] >= 0 ? (unsigned)input.pad[pad_dev[0]] : 0xffffu,
+           pad_dev[1] >= 0 ? (unsigned)input.pad[pad_dev[1]] : 0xffffu);
+    fflush(stdout);
+    if (++test_tick > test_end) { printf("T timeout\n"); return 3; }
+#endif
     const Uint8 *ks;
     double t0, t1, t2, t3;
 
@@ -986,7 +1040,7 @@ int main(int argc, char **argv)
       else if (ev.type == SDL_KEYDOWN)
       {
         SDL_Scancode sc = ev.key.keysym.scancode;
-        ks = SDL_GetKeyboardState(NULL);
+        ks = PDX_KEYSTATE();
         if (!ev.key.repeat && key_log_count < 24)
         {
           key_log_count++;
@@ -1009,7 +1063,7 @@ int main(int argc, char **argv)
         else menu_key(sc);
       }
     }
-    ks = SDL_GetKeyboardState(NULL);
+    ks = PDX_KEYSTATE();
     pdx_chord_release(ks[SDL_SCANCODE_1], ks[SDL_SCANCODE_2], &chord_latched);
 
     if (menu_mode != MENU_OFF)

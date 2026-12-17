@@ -16,3 +16,9 @@ sdl/build_sdl2
 
 *.o
 *.a
+
+# Pandory DX port: build outputs (sdl/pandory/build.sh, the host button test)
+sdl/genesis_plus_gx
+sdl/gpgx_test
+sdl/build_pandory/
+sdl/build_host_test/
