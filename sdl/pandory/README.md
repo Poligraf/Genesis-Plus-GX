@@ -21,6 +21,15 @@ PDX=~/pandorydx-toolchain SDL207=~/SDL-2.0.7 sdl/pandory/build.sh      # -> sdl/
 Host build for testing (x86, any SDL2): `make -f Makefile.pandory ARCH="" CC=gcc NAME=gpgx_host OBJDIR=/tmp/obj` in `sdl/`.
 Start-key test: `gcc -std=c99 -Isdl/pandory sdl/pandory/tests/start_test.c && ./a.out` prints `start keys ok`.
 
+## Button test (host build, needs gcc, make, python3, SDL2 dev files)
+`sh sdl/pandory/tests/buttons_test.sh` builds the front end for the PC with `-DPANDORY_TEST` (never in the device build), pushes the
+cabinet scancodes as real SDL key events (`GPGX_TEST_KEYS`), and checks the pad bits the core gets for every button of both
+players, the 1+2 and Select 1+2 (I+9) menu chords, and the menu's Quit (exit code 0). It then breaks the key map twice on purpose
+and requires the test to fail each time. Expected last line: `BUTTON TEST OK`. Not covered: the sound, the picture, save states.
+
+## Cabinet menu chords
+Start 1 + Start 2 (`1`+`2`) or Select 1 + Select 2 (`I`+`9`) open and close the menu.
+
 ## Speed notes
 Genesis Plus GX has no dynamic recompiler or ARM-assembly CPU core in this commit (the 68000 and Z80 are C interpreters), so
 nothing of that kind is used. What the port does instead: `-O3 -mcpu=cortex-a7 -mfpu=neon-vfpv4`; 32-bit core output uploaded
