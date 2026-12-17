@@ -379,7 +379,7 @@ static const SDL_Scancode keymap[2][K_COUNT] =
 };
 
 static pdx_start_t start_f[2];
-static int chord_latched;
+static int chord_latched, select_latched;
 static int mask_until_released; /* after the menu closes: ignore buttons still held */
 static int pad_dev[2] = { -1, -1 };
 
@@ -1056,6 +1056,16 @@ int main(int argc, char **argv)
           }
           continue;
         }
+        if (sc == SDL_SCANCODE_I || sc == SDL_SCANCODE_9) /* Select 1 + Select 2 together: the same menu chord */
+        {
+          int other = ks[sc == SDL_SCANCODE_I ? SDL_SCANCODE_9 : SDL_SCANCODE_I];
+          if (pdx_chord_down(1, ev.key.repeat, other, &select_latched))
+          {
+            pdx_start_cancel(&start_f[0]); pdx_start_cancel(&start_f[1]);
+            menu_toggle();
+            continue;
+          }
+        }
         if (menu_mode == MENU_OFF)
         {
           if (sc == SDL_SCANCODE_ESCAPE || sc == SDL_SCANCODE_F1) menu_toggle(); /* a USB keyboard */
@@ -1065,6 +1075,7 @@ int main(int argc, char **argv)
     }
     ks = PDX_KEYSTATE();
     pdx_chord_release(ks[SDL_SCANCODE_1], ks[SDL_SCANCODE_2], &chord_latched);
+    pdx_chord_release(ks[SDL_SCANCODE_I], ks[SDL_SCANCODE_9], &select_latched);
 
     if (menu_mode != MENU_OFF)
     {

@@ -53,7 +53,11 @@ for player, table in ((0, P1), (1, P2)):
 C = t
 steps += [(C, KEY_1, 1), (C + 3, KEY_2, 1), (C + 20, KEY_1, 0), (C + 21, KEY_2, 0)]
 steps += [(C + 40, KEY_1, 1), (C + 42, KEY_2, 1), (C + 60, KEY_1, 0), (C + 61, KEY_2, 0)]
-Q = C + 80
+# Select 1 (I) + Select 2 (9) together: the same menu chord (open, then close)
+SC = C + 80
+steps += [(SC, 12, 1), (SC + 3, 38, 1), (SC + 20, 12, 0), (SC + 21, 38, 0)]
+steps += [(SC + 40, 12, 1), (SC + 42, 38, 1), (SC + 60, 12, 0), (SC + 61, 38, 0)]
+Q = C + 130
 steps += [(Q, KEY_1, 1), (Q + 3, KEY_2, 1), (Q + 20, KEY_1, 0), (Q + 21, KEY_2, 0)]
 steps += [(Q + 30, 82, 1), (Q + 32, 82, 0)]          # Up: from Resume it wraps to Quit
 steps += [(Q + 40, KEY_A, 1), (Q + 42, KEY_A, 0)]    # A chooses Quit
@@ -131,7 +135,9 @@ def at(k):
 check("1+2 opens the menu", at(C + 12)[0] == 1)
 check("Start 1 does not reach the game during the chord", all((state[k][2] & START) == 0 for k in range(C, C + 22) if k in state))
 check("the menu stays open while 1 and 2 are not pressed", at(C + 30)[0] == 1)
-check("1+2 again closes the menu", at(Q - 4)[0] == 0)
+check("1+2 again closes the menu", at(C + 50)[0] == 0)
+check("Select 1+2 (I + 9) opens the menu", at(SC + 12)[0] == 1 and at(SC + 30)[0] == 1)
+check("Select 1+2 again closes the menu", at(SC + 50)[0] == 0)
 check("menu opens again for Quit", at(Q + 15)[0] == 1)
 check("Up wraps to Quit (menu item 6)", at(Q + 36)[1] == 6, "sel %s" % at(Q + 36)[1])
 check("the program ended by the menu's Quit (exit 0, before the guard tick)",

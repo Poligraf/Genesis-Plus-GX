@@ -24,6 +24,7 @@ CONTROLS (cabinet)
   Select (I / 9) ........ Mode
   Master System / Game Gear: Button 1 or 2 = pad button 1, Button 3 = pad button 2
   Start 1 + Start 2 ..... the menu (press again to close it)
+  Select 1 + Select 2 ... the same menu (I + 9 together)
   In the menu / game list: directions move, A (K) chooses, B (L) goes back, Left/Right change a value.
   A USB keyboard also works: Esc or F1 = menu, Enter = choose, Backspace = back.
 
